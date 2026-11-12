@@ -14,6 +14,7 @@ GitHub Pages mirror. This file adds only what the README does not say.
 - Valid components, impacts, and statuses live in `src/lib/schema.ts`. The Zod
   content schema, `i18n.ts`, and the TUI (`tui/`, its own `package.json`) all
   import it. Add new values there.
+- Icons come from `lucide-static`, through `src/components/Icon.astro`.
 
 ## Data Model
 
@@ -64,11 +65,35 @@ cache:
 - `Netlify-CDN-Cache-Control` has `durable`: all the edge nodes share one
   cached reply, and do not each ask StatusCake for it.
 
+## Look and brand
+
+The page uses the DatoCMS brand (the `datocms-brand` skill), purple theme.
+
+- The colours are custom properties at the start of `src/styles/global.css`.
+  Use them, not a hex value. There is no grey: a neutral is the ink made
+  lighter. No shadow, no gradient, no rounded box. Only a control (a button, a
+  tab) is a pill.
+- A status band has the accent of a theme as its ground and the ink of that
+  theme as its text (`--color-*-ink`), never white. Fern is operational,
+  Pollen minor, Ember major (and downtime bars), the negative red critical,
+  Glacier maintenance.
+- Fonts: ABC Oracle and Geist Mono come from `https://www.datocms.com/fonts/`
+  (CORS is open). The licence does not let us keep a copy of ABC Oracle in
+  this repository. Fallback faces with the metrics of ABC Oracle keep the
+  layout when the font does not load. Two weights only: 400 and 500.
+- Icons: Lucide only. Add the name to `ICONS` in `src/components/Icon.astro`.
+  An icon has `aria-hidden`: the text or the label of its link gives the
+  meaning.
+- Dark mode follows `prefers-color-scheme`. It changes the custom properties
+  only: Iris Deep as the ground, the paper as the text. `--color-ink` is the
+  text on an accent ground and does not change. The header logo is a
+  `<picture>` with `/logo-icon-dark.svg` for dark mode.
+
 ## Page Titles
 
 `Header.astro` is the `h1` of each page that uses `isPageTitle`. `pageName`
-adds the name of the page: `DatoCMS Status: Incident History`, `DatoCMS
-Status: Incident Detail`, `DatoCMS Status: Maintenance`. Sections are `h2`, their parts `h3`, the items of a
+adds the name of the page: `DatoCMS Status: Incident history`, `DatoCMS
+Status: Incident detail`, `DatoCMS Status: Maintenance`. Sections are `h2`, their parts `h3`, the items of a
 part `h4`. The link back to the homepage says `Back to status page`.
 
 ## Dates and Times
