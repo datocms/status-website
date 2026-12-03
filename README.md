@@ -225,7 +225,7 @@ All commands show generated content for confirmation before writing, and remind 
 
 ## GitHub Pages Fallback (if Netlify goes down)
 
-A static version of the site is automatically deployed to GitHub Pages on every push to `master` via a Husky pre-push hook. A push from another branch does not deploy it. The hook builds the mirror from a clean copy of the commit that the push sends, so a file that nobody committed does not reach the mirror. 
+A static version of the site is automatically deployed to GitHub Pages on every push to `master` via a Husky pre-push hook. A push from another branch does not deploy it. The hook builds the mirror from a clean copy of the commit that the push sends, so a file that nobody committed does not reach the mirror. PR merges on GitHub do not trigger it.
 
 Under normal operation, the GitHub Pages version lives at [status2.datocms.com](https://status2.datocms.com).
 
