@@ -9,9 +9,9 @@ import ComponentStatusSection from '../components/ComponentStatusSection.astro';
 import SystemMetrics from '../components/SystemMetrics.astro';
 import ThirdPartyComponents from '../components/ThirdPartyComponents.astro';
 import { getAll, getUnresolved, getFutureMaintenances, getAllSince } from '../lib/incidents';
+import { COMPONENT_STATUS_DAYS } from '../lib/componentStatus';
 import { subDays } from 'date-fns';
 
-const DAYS = 60;
 const OVERVIEW_DAYS = 7;
 
 const allIncidents = await getAll();
@@ -32,7 +32,7 @@ const futureMaintenances = getFutureMaintenances(allIncidents);
       ))}
     </div>
     <JumpMenu />
-    <ComponentStatusSection days={DAYS} />
+    <ComponentStatusSection days={COMPONENT_STATUS_DAYS} />
     <SystemMetrics />
     <ThirdPartyComponents />
     <IncidentsDailyOverview incidents={recentIncidents} daysCount={OVERVIEW_DAYS} />

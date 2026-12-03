@@ -72,16 +72,22 @@ Same structure but includes `scheduledTime` (ISO8601) and `minutes` (duration). 
 | Endpoint | Purpose |
 |----------|---------|
 | `/api/cloudwatch?graph=...&time=...` | CDA response time and API success rate from AWS CloudWatch |
-| `/api/component-status?days=...` | Uptime/downtime per component from StatusCake API |
+| `/api/component-status?days=60` | Uptime/downtime per component from StatusCake API |
 | `/api/feeds` | Aggregated third-party RSS feeds |
 
 ### StatusCake Failures (`/api/component-status`)
 
-StatusCake gives 429 and 5xx errors when the 11 uptime checks arrive together.
-The endpoint keeps the page usable when this occurs:
+StatusCake allows 5 requests per second for each account
+([rate limits](https://developers.statuscake.com/guides/api/ratelimiting/)),
+and gives 429 above it. It also gives 5xx errors. The endpoint keeps the page
+usable when this occurs:
 
-- No more than 3 parallel requests, with 3 attempts and a longer wait at each
-  attempt. Only 429, 5xx, timeouts and network errors start a new attempt.
+- No more than 3 parallel requests, and at most 4 starts per second.
+- 3 attempts, with a longer wait at each attempt. After a 429 the wait is at
+  least `x-ratelimit-reset` seconds and 100 ms, and no other request starts
+  during it, because the limit is for the account. If that wait ends after the
+  time budget, every check that is not done stops at once. Only 429, 5xx, timeouts and network
+  errors start a new attempt.
 - One time budget of 8 s for all the checks together, below the 10 s limit of a
   Netlify function.
 - A check that fails makes only its region `unknown`. It does not stop the
@@ -89,6 +95,19 @@ The endpoint keeps the page usable when this occurs:
   CDN for 5 minutes, or 1 minute if some data is missing.
 - If no check gives data, the endpoint replies 503 and the page shows a message
   that says the uptime monitor, not DatoCMS, is unavailable.
+
+A visitor must not be able to start StatusCake requests by going around the
+cache:
+
+- The path must be exactly `/api/component-status`: an encoded letter or a
+  trailing slash gets a 400.
+- `Netlify-Vary: query=days` makes `days` the only query parameter of the cache
+  key. The endpoint logs the other parameters, and ignores them.
+- The query must have exactly one `days=60`, as raw text (`COMPONENT_STATUS_DAYS`
+  in `src/lib/componentStatus.ts`): no second `days`, no encoded value.
+  Another value gets a 400, and no StatusCake request.
+- `Netlify-CDN-Cache-Control` has `durable`: all the edge nodes share one
+  cached reply, and do not each ask StatusCake for it.
 
 ## Posting an update
 
