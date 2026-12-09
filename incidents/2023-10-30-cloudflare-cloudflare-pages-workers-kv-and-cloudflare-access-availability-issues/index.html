@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f6f5ff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#100d1a" media="(prefers-color-scheme: dark)"><title>Cloudflare: availability issues with Pages, Workers KV and Access - DatoCMS Status</title><!-- www.datocms.com serves the brand fonts. The licence of ABC Oracle does
+         not let us keep a copy in this repository. --><link rel="preconnect" href="https://www.datocms.com" crossorigin><link rel="preload" href="https://www.datocms.com/fonts/ABCOracleVariable.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/favicon.png"><link rel="alternate" type="application/rss+xml" title="DatoCMS Status - RSS" href="/history.rss"><link rel="alternate" type="application/atom+xml" title="DatoCMS Status - Atom" href="/history.atom"><link rel="alternate" type="application/feed+json" title="DatoCMS Status - JSON feed" href="/history.json"><link rel="stylesheet" href="/_astro/Footer.Be6REA8U.css"></head><body><!-- The hero band: the accent of the page theme, full width. The header
+     runs into it, as on www.datocms.com. --><header class="hero"><div class="page-container"><div class="page-header"><h1 class="page-header__logo" aria-label="DatoCMS Status: Incident detail"><span class="page-header__site"><a href="/"><picture><source srcset="/logo-icon-dark.svg" media="(prefers-color-scheme: dark)"><img src="/logo-icon.svg" alt=""></picture><span class="page-header__name">DatoCMS Status</span></a><span class="page-header__page">:</span></span> <span class="page-header__page">Incident detail</span></h1><div class="page-header__subscribe"><subscribe-modal><div class="subscribe"><button class="subscribe__button"><svg aria-hidden="true" focusable="false"
+  class="icon lucide lucide-rss"
+  xmlns="http://www.w3.org/2000/svg"
+  width="16"
+  height="16"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M4 11a9 9 0 0 1 9 9" />
+  <path d="M4 4a16 16 0 0 1 16 16" />
+  <circle cx="5" cy="19" r="1" />
+</svg>
+Subscribe to updates</button></div></subscribe-modal></div></div></div></header><script type="module">var e=class extends HTMLElement{modal=null;closeHandler=e=>{this.contains(e.target)||this.close()};connectedCallback(){this.querySelector(`.subscribe__button`).addEventListener(`click`,()=>{this.modal?this.close():this.open()})}open(){this.modal=document.createElement(`ul`),this.modal.className=`subscribe__modal`,this.modal.innerHTML=`
+        <li><a href="/history.atom" target="_blank" rel="noreferrer">Atom feed</a></li>
+        <li><a href="/history.rss" target="_blank" rel="noreferrer">RSS feed</a></li>
+        <li><a href="/history.json" target="_blank" rel="noreferrer">JSON feed</a></li>
+      `,this.querySelector(`.subscribe`).appendChild(this.modal),document.addEventListener(`mousedown`,this.closeHandler)}close(){this.modal?.remove(),this.modal=null,document.removeEventListener(`mousedown`,this.closeHandler)}disconnectedCallback(){document.removeEventListener(`mousedown`,this.closeHandler)}};customElements.define(`subscribe-modal`,e);</script><div class="page-container page-container--incident"><div class="incident-details incident-details--impact-major"><span class="impact-dot impact-dot--major impact-dot--large" role="img" aria-label="Major impact" title="Major impact"><svg aria-hidden="true" focusable="false"
+  class="icon lucide lucide-octagon-alert"
+  xmlns="http://www.w3.org/2000/svg"
+  width="20"
+  height="20"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 16h.01" />
+  <path d="M12 8v4" />
+  <path d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z" />
+</svg>
+</span><h2 class="incident-details__title">Cloudflare: availability issues with Pages, Workers KV and Access</h2><p class="incident-details__subtitle">Incident report for DatoCMS</p><p class="section-hint section-hint--centered"><time-mode-hint>Dates &amp; times in UTC.</time-mode-hint></p><div class="incident-details__updates"><div class="incident-details__update"><h3 class="incident-details__update__status">Resolved</h3><div class="incident-details__update__description"><div class="incident-details__update__message"><div class="ugc"><p>We have further analyzed what happened in this incident and here&#39;s a longer explanation.</p>
+<p>We use Cloudflare workers at the edge of our platform to cache GraphQL requests and block traffic that goes over hard limits, for example for people with cancelled subscriptions. To block these projects we save the information in the Cloudflare KV.</p>
+<p>When Cloudflare KV was down our workers were breaking causing the cache to be bypassed.</p>
+<p>So all the GraphQL requests were going straight to our servers causing an unusual load that slowed down everything very significantly. Only a minority of requests timed out, but still the user experience was significantly affected and everything seemed down. Furthermore, because everything hit our servers the rate-limits for GraphQL requests were hit much more frequently.</p>
+<p>To avoid this from happening in the future we are going to improve our workers to avoid them for breaking in case of the KV service being down. If this has to happen again at least the caching will keep working. We didn&#39;t anticipate that the workers and KV storage might break independently, but we&#39;ll improve this part of the infrastructure soon.</p>
+</div></div><p class="incident-details__update__timestamp">Posted at <time datetime="2023-10-31T11:13:59.152Z" data-format="timestamp">Oct 31, 11:13 UTC</time><relative-time datetime="2023-10-31T11:13:59.152Z"></relative-time></p></div></div><div class="incident-details__update"><h3 class="incident-details__update__status">Resolved</h3><div class="incident-details__update__description"><div class="incident-details__update__message"><div class="ugc"><p>This incident is now resolved. The impact start time was 2023-10-30, 20:03 UTC, and the end time was 2023-10-30, 20:35 UTC.</p>
+<p>The incident caused response times to be longer than usual on CDA API. We will investigate the issue, and we&#39;ll get back here with more details.</p>
+</div></div><p class="incident-details__update__timestamp">Posted at <time datetime="2023-10-30T20:40:58.997Z" data-format="timestamp">Oct 30, 20:40 UTC</time><relative-time datetime="2023-10-30T20:40:58.997Z"></relative-time></p></div></div></div></div></div><!-- The page closer: the inverse ground of the page theme, a two-tone
+     headline that ends with a text face, and one pill button. As on
+     www.datocms.com, a page ends with the closer and then the footer. --><section class="closer" aria-label="Support"><div class="page-container"><p class="closer__headline">Something looks off? <span class="closer__muted">Tell our support team.&nbsp;<span class="face face--thinking" aria-hidden="true"></span></span></p><a class="closer__button" href="https://www.datocms.com/support">Contact support<svg aria-hidden="true" focusable="false"
+  class="icon lucide lucide-arrow-right"
+  xmlns="http://www.w3.org/2000/svg"
+  width="16"
+  height="16"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg>
+</a></div></section><!-- The footer: the deepest ground of the page theme. --><footer class="footer-band"><div class="page-container"><div class="page-footer"><div class="page-footer__link"><a href="/"><svg aria-hidden="true" focusable="false"
+  class="icon lucide lucide-arrow-left"
+  xmlns="http://www.w3.org/2000/svg"
+  width="14"
+  height="14"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m12 19-7-7 7-7" />
+  <path d="M19 12H5" />
+</svg>
+Back to status page</a></div><div class="page-footer__other">DatoCMS Status page: <a href="https://status.datocms.com/incidents/2023-10-30-cloudflare-cloudflare-pages-workers-kv-and-cloudflare-access-availability-issues/" data-origin="https://status.datocms.com" data-hostnames="status.datocms.com datocms-status.com www.datocms-status.com">Main</a> / <a href="https://status2.datocms.com/incidents/2023-10-30-cloudflare-cloudflare-pages-workers-kv-and-cloudflare-access-availability-issues/" data-origin="https://status2.datocms.com" data-hostnames="status2.datocms.com">Static mirror</a></div></div></div></footer><script type="module">for(let e of document.querySelectorAll(`.page-footer__other a`))e.href=`${e.dataset.origin}${location.pathname}`,e.dataset.hostnames.split(` `).includes(location.hostname)&&(e.setAttribute(`aria-current`,`page`),e.insertAdjacentText(`afterend`,` (this page)`));</script><script type="module" src="/_astro/RelativeTime.astro_astro_type_script_index_0_lang.BfW3I0-K.js"></script><script type="module" src="/_astro/TimeMode.astro_astro_type_script_index_0_lang.C_w5NZsr.js"></script></body></html>
