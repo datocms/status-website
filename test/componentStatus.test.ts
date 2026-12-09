@@ -248,10 +248,22 @@ describe('/api/component-status', () => {
     expect(warn).toHaveBeenCalledWith('Ignored query parameters: ["x","utm_source"]');
   });
 
+  it('accepts days=1, which the status badge of www.datocms.com asks for', async () => {
+    const { seen } = stubStatusCake(up);
+    const response = await get('?days=1');
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('netlify-vary')).toBe('query=days');
+    expect(seen).toHaveLength(11);
+    expect((await response.json()).map((component: { status: string }) => component.status)).toEqual(Array(6).fill('up'));
+  });
+
   it.each([
     ['another value', '?days=61'],
     ['no days', ''],
     ['a second days', '?days=60&days=1'],
+    ['the same days two times', '?days=1&days=1'],
+    ['a value that starts with an accepted value', '?days=10'],
     ['an encoded value', '?days=%36%30'],
     ['a value with a sign', '?days=+60'],
     ['a value with a second =', '?days=60='],
@@ -263,7 +275,7 @@ describe('/api/component-status', () => {
 
     expect(response.status).toBe(400);
     expect(response.headers.get('cache-control')).toBe('no-store');
-    expect(await response.json()).toEqual({ error: 'Ask for ?days=60' });
+    expect(await response.json()).toEqual({ error: 'Ask for ?days=60 or ?days=1' });
     expect(seen).toEqual([]);
   });
 

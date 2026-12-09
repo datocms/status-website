@@ -11,7 +11,10 @@ import { toDate, formatInTimeZone, getTimezoneOffset } from 'date-fns-tz';
 import pMap from 'p-map';
 import { STATUSCAKE_API_TOKEN } from 'astro:env/server';
 import { missingVars, notConfigured } from '../../lib/apiErrors';
-import { COMPONENT_STATUS_DAYS } from '../../lib/componentStatus';
+import {
+  ACCEPTED_DAYS,
+  COMPONENT_STATUS_DAYS,
+} from '../../lib/componentStatus';
 
 export const prerender = false;
 
@@ -421,12 +424,17 @@ export const GET: APIRoute = async ({ request }) => {
     .slice(1)
     .split('&')
     .filter((param) => param.split('=')[0] === 'days');
-  if (
-    daysParams.length !== 1 ||
-    daysParams[0] !== `days=${COMPONENT_STATUS_DAYS}`
-  ) {
+  // Compare the raw text: an encoded value or a sign would make a new cache
+  // entry.
+  const days =
+    daysParams.length === 1
+      ? ACCEPTED_DAYS.find((value) => daysParams[0] === `days=${value}`)
+      : undefined;
+  if (days === undefined) {
     return jsonResponse(
-      { error: `Ask for ?days=${COMPONENT_STATUS_DAYS}` },
+      {
+        error: `Ask for ${ACCEPTED_DAYS.map((value) => `?days=${value}`).join(' or ')}`,
+      },
       400,
       null,
     );
@@ -440,7 +448,7 @@ export const GET: APIRoute = async ({ request }) => {
     console.warn(`Ignored query parameters: ${JSON.stringify(ignored)}`);
   }
 
-  const body = await getStats(COMPONENT_STATUS_DAYS);
+  const body = await getStats(days);
 
   // No check gave data at all: tell the client, and do not keep this reply in
   // the CDN.

@@ -33,7 +33,7 @@ the file name.
 | Endpoint | Purpose |
 |----------|---------|
 | `/api/cloudwatch?graph=...&time=...` | CDA response time and API success rate from AWS CloudWatch |
-| `/api/component-status?days=60` | Uptime/downtime per component from StatusCake API |
+| `/api/component-status?days=60` | Uptime/downtime per component from StatusCake API. `?days=1` is for the status badge in the footer of www.datocms.com |
 | `/api/feeds` | Aggregated third-party RSS feeds |
 
 ### StatusCake Failures (`/api/component-status`)
@@ -64,9 +64,11 @@ cache:
   trailing slash gets a 400.
 - `Netlify-Vary: query=days` makes `days` the only query parameter of the cache
   key. The endpoint logs the other parameters, and ignores them.
-- The query must have exactly one `days=60`, as raw text (`COMPONENT_STATUS_DAYS`
-  in `src/lib/componentStatus.ts`): no second `days`, no encoded value.
-  Another value gets a 400, and no StatusCake request.
+- The query must have exactly one `days`, as raw text, with a value of
+  `ACCEPTED_DAYS` in `src/lib/componentStatus.ts`: `60` for this page, `1` for
+  the status badge in the footer of www.datocms.com. No second `days`, no
+  encoded value. Another value gets a 400, and no StatusCake request. Thus the
+  cache has two entries at most.
 - `Netlify-CDN-Cache-Control` has `durable`: all the edge nodes share one
   cached reply, and do not each ask StatusCake for it.
 
